@@ -79,3 +79,7 @@ out/
 coverage/
 .coverage
 htmlcov/
+
+# Local caches/binaries excluded from backup
+.deploy/
+test-results/
