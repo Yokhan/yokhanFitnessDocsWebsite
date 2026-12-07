@@ -1,0 +1,4 @@
+# Project-scoped Codex CLI settings (v7.0.0)
+# Model, reasoning effort, approval_policy, and sandbox remain user/IDE-owned.
+
+project_doc_max_bytes = 32768

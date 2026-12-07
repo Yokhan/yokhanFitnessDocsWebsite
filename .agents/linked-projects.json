@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "links": [
+    {
+      "name": "fitness-docs-source",
+      "direction": "upstream",
+      "repo": "../yokhan-fitness-docs",
+      "watch": [
+        "docs/",
+        "public/",
+        "assets/",
+        "src/"
+      ],
+      "note": "Verify docs site stays aligned with yokhan-fitness-docs."
+    }
+  ]
+}
