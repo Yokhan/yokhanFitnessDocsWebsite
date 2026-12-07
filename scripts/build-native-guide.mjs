@@ -47,6 +47,40 @@ function rewriteRootAssetLinksInChapters(outputDir) {
   return rewrittenCount;
 }
 
+const ECOSYSTEM_HEADER_NAV_HTML = [
+  `<nav aria-label="Навигация BUFF IT" class="buffit-guide-static-header__nav">`,
+  `<a href="https://yokhan.xyz/programs.html">Программы</a>`,
+  `<a class="buffit-guide-static-header__home-nav" href="https://yokhan.xyz/coaching.html">Ведение</a>`,
+  `<a class="buffit-guide-static-header__home-nav" href="https://yokhan.xyz/nutrition.html">Еда</a>`,
+  `<a class="buffit-guide-static-header__home-nav" href="https://yokhan.xyz/app.html">Приложение</a>`,
+  `<a href="https://yokhan.xyz/account.html">Войти</a>`,
+  `</nav>`,
+].join("");
+
+function upgradeStaticHeaderInOutput(outputDir) {
+  const htmlFiles = [path.join(outputDir, "index.html")];
+  for (const entry of readdirSync(outputDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const chapterHtmlPath = path.join(outputDir, entry.name, "index.html");
+    if (existsSync(chapterHtmlPath)) htmlFiles.push(chapterHtmlPath);
+  }
+  const navPattern = /<nav aria-label="Навигация BUFF IT" class="buffit-guide-static-header__nav">[\s\S]*?<\/nav>/;
+  let updatedCount = 0;
+  for (const htmlPath of htmlFiles) {
+    if (!existsSync(htmlPath)) continue;
+    const html = readFileSync(htmlPath, "utf8");
+    if (!navPattern.test(html)) {
+      throw new Error(`Missing buffit-guide-static-header nav in ${htmlPath}`);
+    }
+    const nextHtml = html.replace(navPattern, ECOSYSTEM_HEADER_NAV_HTML);
+    if (nextHtml !== html) {
+      writeFileSync(htmlPath, nextHtml, "utf8");
+      updatedCount += 1;
+    }
+  }
+  return updatedCount;
+}
+
 rmSync(OUTPUT_DIR, { recursive: true, force: true });
 
 const result = await buildGuideStatic({
@@ -59,6 +93,7 @@ const staticCopied = copyDirectoryContents(STATIC_DIR, OUTPUT_DIR, {
 });
 const mediaCopied = copyDirectoryContents(DOCS_MEDIA_IMG_DIR, OUTPUT_DIR);
 const rewrittenLinks = rewriteRootAssetLinksInChapters(OUTPUT_DIR);
+const upgradedHeaders = upgradeStaticHeaderInOutput(OUTPUT_DIR);
 
 console.log(JSON.stringify({
   status: "native-guide-built",
@@ -71,4 +106,5 @@ console.log(JSON.stringify({
   staticCopied,
   mediaCopied,
   rewrittenLinks,
+  upgradedHeaders,
 }));
